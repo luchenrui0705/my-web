@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>绿行计划 - 个人出行碳排放追踪与积分系统</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>绿行计划</h1>
+            <p>个人出行碳排放追踪与积分系统</p>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul>
+                <li><a href="#home">首页</a></li>
+                <li><a href="#record">记录出行</a></li>
+                <li><a href="#dashboard">数据看板</a></li>
+                <li><a href="#ranking">排行榜</a></li>
+                <li><a href="#rewards">积分兑换</a></li>
+                <li class="user-section">
+                    <span id="current-user">未登录</span>
+                    <button id="login-btn" class="btn-secondary small">登录/注册</button>
+                    <button id="logout-btn" class="btn-secondary small" style="display: none;">退出</button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">×</span>
+            <h2 id="modal-title">登录 / 注册</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">用户名：</label>
+                    <input type="text" id="username" required>
+                </div>
+                <button type="submit" class="btn-primary">确认</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="reward-redemption-modal" class="modal" style="display: none;">
+        </div>
+
+    <div id="message-box"></div>
+
+    <main>
+        <section id="home">
+            <div class="container">
+                <div class="intro">
+                    <h2>欢迎加入绿行计划！</h2>
+                    <p>通过记录您的出行方式，我们将帮您计算碳排放量，鼓励绿色出行，并提供积分奖励机制。让我们一起为环保贡献力量！</p>
+                    <div class="stats-overview">
+                        <div class="stat-item">
+                            <h3>总积分</h3>
+                            <p id="total-points">0</p>
+                        </div>
+                        <div class="stat-item">
+                            <h3>减少碳排放</h3>
+                            <p id="carbon-saved">0 kg</p>
+                        </div>
+                        <div class="stat-item">
+                            <h3>出行次数</h3>
+                            <p id="trip-count">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="record">
+            <div class="container">
+                <h2>记录您的出行</h2>
+                <form id="travel-form">
+                    <div class="form-group">
+                        <label for="travel-mode">出行方式：</label>
+                        <select id="travel-mode" required>
+                            <option value="walking">步行</option>
+                            <option value="cycling">骑行</option>
+                            <option value="subway">地铁/轻轨</option>
+                            <option value="bus">公交车</option>
+                            <option value="carpool">拼车</option>
+                            <option value="driving_electric">电动汽车</option>
+                            <option value="driving">普通小汽车</option>
+                            <option value="taxi">出租车</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="distance">距离 (公里)：</label>
+                        <input type="number" id="distance" min="0.1" max="500" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">日期：</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">备注 (可选)：</label>
+                        <textarea id="notes" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">记录并计算</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="dashboard">
+            <div class="container">
+                <h2>数据看板</h2>
+                <div class="dashboard-grid">
+                    <div class="chart-card">
+                        <h3>出行方式分布</h3>
+                        <canvas id="mode-distribution"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>碳排放/减排趋势</h3>
+                        <canvas id="carbon-emission-trend"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>积分获取趋势</h3>
+                        <canvas id="points-trend"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>环保成果概览</h3>
+                        <canvas id="environmental-achievements"></canvas>
+                    </div>
+                </div>
+                
+                <div class="data-export">
+                    <h3>数据导出</h3>
+                    <div class="export-controls">
+                        <label for="export-date-range">选择时间范围：</label>
+                        <select id="export-date-range">
+                            <option value="all">所有记录</option>
+                            <option value="30">最近30天</option>
+                            <option value="7">最近7天</option>
+                        </select>
+                        <button id="export-csv-btn" class="btn-secondary">导出 CSV</button>
+                        <button id="export-json-btn" class="btn-secondary">导出 JSON</button>
+                    </div>
+                </div>
+                
+                <div class="travel-history">
+                    <h3>近期出行记录</h3>
+                    <div id="history-list">暂无出行记录</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ranking">
+            <div class="container">
+                <h2>排行榜</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="points-ranking">积分榜</button>
+                    <button class="tab-btn" data-tab="carbon-ranking">碳减排榜</button>
+                    <button class="tab-btn" data-tab="trips-ranking">出行次数榜</button>
+                </div>
+                <div id="ranking-container" class="ranking-container">
+                    <div id="points-ranking" class="ranking-section active"></div>
+                    <div id="carbon-ranking" class="ranking-section"></div>
+                    <div id="trips-ranking" class="ranking-section"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="rewards">
+            <div class="container">
+                <h2>积分兑换</h2>
+                <p>当前积分：<span id="user-points">0</span></p>
+                <div id="user-rewards-container" class="user-rewards-container">
+                    <h3>我的奖励</h3>
+                </div>
+                <h3>奖励目录</h3>
+                <div class="rewards-grid" id="rewards-catalog">
+                    </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 绿行计划 - 让我们一起为地球减负</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
